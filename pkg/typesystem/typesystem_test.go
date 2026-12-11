@@ -1609,20 +1609,6 @@ func TestSuccessfulRewriteValidations(t *testing.T) {
 				SchemaVersion: SchemaVersion1_1,
 			},
 		},
-		{
-			name: "exclusion_may_contain_repeated_relations",
-			model: &openfgav1.AuthorizationModel{
-				TypeDefinitions: parser.MustTransformDSLToProto(`
-					model
-						schema 1.1
-					type user
-					type document
-						relations
-							define editor: [user]
-							define viewer: editor but not editor`).GetTypeDefinitions(),
-				SchemaVersion: SchemaVersion1_1,
-			},
-		},
 	}
 
 	for _, test := range tests {

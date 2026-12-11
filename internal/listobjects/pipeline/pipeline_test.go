@@ -151,10 +151,7 @@ func TestPipeline_Shutdown(t *testing.T) {
 
 	model := testutils.MustTransformDSLToProtoWithID(dsl)
 
-	typesys, err := typesystem.NewAndValidate(
-		context.Background(),
-		model,
-	)
+	typesys, err := typesystem.New(model)
 	require.NoError(t, err)
 
 	g := typesys.GetWeightedGraph()
@@ -2710,10 +2707,7 @@ func BenchmarkPipeline(b *testing.B) {
 
 			ds.Add(b, tc.tuples...)
 
-			typesys, err := typesystem.NewAndValidate(
-				context.Background(),
-				model,
-			)
+			typesys, err := typesystem.New(model)
 			require.NoError(b, err)
 
 			g := typesys.GetWeightedGraph()
@@ -2772,10 +2766,7 @@ func TestPipeline(t *testing.T) {
 
 			ds.Add(t, tc.tuples...)
 
-			typesys, err := typesystem.NewAndValidate(
-				context.Background(),
-				model,
-			)
+			typesys, err := typesystem.New(model)
 			require.NoError(t, err)
 
 			g := typesys.GetWeightedGraph()

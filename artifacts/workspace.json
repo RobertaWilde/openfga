@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid80409",
+  "B": "/home/dev/feedback/uid80409",
+  "sha": "9b3749e928b68477e0c6618e028030b55a811ae6",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "openfga",
+    "repo": "openfga",
+    "sha": "9b3749e928b68477e0c6618e028030b55a811ae6"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "openfga",
+    "cloneUrl": "https://github.com/RobertaWilde/openfga.git"
+  },
+  "at": "2026-12-11T01:32:20.558Z"
+}

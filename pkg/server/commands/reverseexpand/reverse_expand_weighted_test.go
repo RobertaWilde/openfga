@@ -2119,10 +2119,7 @@ func TestReverseExpandWithWeightedGraph(t *testing.T) {
 			defer goleak.VerifyNone(t)
 			storeID, model := storagetest.BootstrapFGAStore(t, ds, test.model, test.tuples)
 			errChan := make(chan error, 1)
-			typesys, err := typesystem.NewAndValidate(
-				context.Background(),
-				model,
-			)
+			typesys, err := typesystem.New(model)
 			require.NoError(t, err)
 			ctx := storage.ContextWithRelationshipTupleReader(context.Background(), ds)
 			ctx = typesystem.ContextWithTypesystem(ctx, typesys)

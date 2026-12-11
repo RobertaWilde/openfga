@@ -192,10 +192,8 @@ func TestWriteAuthorizationModel(t *testing.T) {
 						define viewer: editor and editor`).GetTypeDefinitions(),
 			},
 		},
-		`allow_exclusion_with_repeated_relations`: {
-			setMock: func(mockDatastore *mockstorage.MockOpenFGADatastore) {
-				mockDatastore.EXPECT().WriteAuthorizationModel(gomock.Any(), storeID, gomock.AssignableToTypeOf(&openfgav1.AuthorizationModel{})).Return(nil)
-			},
+		`reject_exclusion_with_repeated_relations`: {
+			setMock: func(mockDatastore *mockstorage.MockOpenFGADatastore) {},
 			request: &openfgav1.WriteAuthorizationModelRequest{
 				StoreId: storeID,
 				TypeDefinitions: parser.MustTransformDSLToProto(`
@@ -207,6 +205,8 @@ func TestWriteAuthorizationModel(t *testing.T) {
 						define editor: [user]
 						define viewer: editor but not editor`).GetTypeDefinitions(),
 			},
+			errCode:    codes.Code(openfgav1.ErrorCode_invalid_authorization_model),
+			errMessage: "relation can never be satisfied",
 		},
 		`allow_ttu_as_long_as_one_computed_userset_type_is_valid`: {
 			setMock: func(mockDatastore *mockstorage.MockOpenFGADatastore) {

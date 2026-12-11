@@ -55,6 +55,11 @@ var (
 	// oneof set but yields neither a wildcard nor a non-empty relation. This shape survives proto
 	// validation but causes a nil pointer dereference in the language graph builder.
 	ErrEmptyRelationReference = errors.New("empty relation reference")
+
+	// ErrUnsatisfiableRelation is returned when a relation rewrite can be proven to evaluate to
+	// the empty set for every possible set of tuples. Such a relation cannot grant access, which
+	// usually means the model contains an accidental contradiction.
+	ErrUnsatisfiableRelation = errors.New("unsatisfiable relation: relation can never be satisfied")
 )
 
 // InvalidTypeError represents an error indicating an invalid object type.

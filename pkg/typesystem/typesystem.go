@@ -1167,6 +1167,7 @@ func hasEntrypoints(
 //     a) For a type (e.g. user) this means checking that this type is in the *TypeSystem
 //     b) For a type#relation this means checking that this type with this relation is in the *TypeSystem
 //  4. Check that a relation is assignable if and only if it has a non-zero list of types
+//  5. Reject a relation when its rewrite can be proven to always evaluate to the empty set
 func NewAndValidate(ctx context.Context, model *openfgav1.AuthorizationModel) (*TypeSystem, error) {
 	_, span := tracer.Start(ctx, "typesystem.NewAndValidate")
 	defer span.End()
@@ -1191,6 +1192,7 @@ func NewAndValidate(ctx context.Context, model *openfgav1.AuthorizationModel) (*
 	}
 
 	typedefsMap := t.typeDefinitions
+	satisfiability := newSatisfiabilityAnalyzer(t)
 
 	typeNames := make([]string, 0, len(typedefsMap))
 	for typeName := range typedefsMap {
@@ -1213,7 +1215,7 @@ func NewAndValidate(ctx context.Context, model *openfgav1.AuthorizationModel) (*
 		sort.Strings(relationNames)
 
 		for _, relationName := range relationNames {
-			err := t.validateRelation(typeName, relationName, relationMap)
+			err := t.validateRelation(typeName, relationName, relationMap, satisfiability)
 			if err != nil {
 				return nil, err
 			}
@@ -1233,9 +1235,13 @@ func NewAndValidate(ctx context.Context, model *openfgav1.AuthorizationModel) (*
 }
 
 // validateRelation applies all the validation rules to a relation definition in a model. A relation
-// must meet all the rewrite validation, type restriction validation, and entrypoint validation criteria
-// for it to be valid. Otherwise, an error is returned.
-func (t *TypeSystem) validateRelation(typeName, relationName string, relationMap map[string]*openfgav1.Userset) error {
+// must meet all the rewrite validation, type restriction validation, entrypoint validation, and
+// satisfiability criteria for it to be valid. Otherwise, an error is returned.
+func (t *TypeSystem) validateRelation(
+	typeName, relationName string,
+	relationMap map[string]*openfgav1.Userset,
+	satisfiability *satisfiabilityAnalyzer,
+) error {
 	rewrite := relationMap[relationName]
 
 	err := t.isUsersetRewriteValid(typeName, relationName, rewrite)
@@ -1277,6 +1283,15 @@ func (t *TypeSystem) validateRelation(typeName, relationName string, relationMap
 			ObjectType: typeName,
 			Relation:   relationName,
 			Cause:      ErrCycle,
+		}
+	}
+
+	unsatisfiable, reason := satisfiability.checkRelation(rewrite, typeName, relationName)
+	if unsatisfiable {
+		return &InvalidRelationError{
+			ObjectType: typeName,
+			Relation:   relationName,
+			Cause:      fmt.Errorf("%w: %s", ErrUnsatisfiableRelation, reason),
 		}
 	}
 
